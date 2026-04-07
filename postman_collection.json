@@ -1,0 +1,172 @@
+{
+  "info": {
+    "name": "Scalelist Smart Cache — Trial Task",
+    "description": "Test collection for the B2B Phone Number Smart Cache module.\n\nThis collection simulates the getPhoneNumber() API via a lightweight Express server.\n\nStart the server: `npm run serve`\nThen run these requests in order to see cache behavior.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Cache Miss — Full Inputs",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/phone",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phone"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Elena\",\n  \"last_name\": \"Patel\",\n  \"linkedin_id\": \"li_551039809\",\n  \"linkedin_profile_url\": \"https://www.linkedin.com/in/elena-patel-13/\",\n  \"company_name\": \"Dataloop\",\n  \"company_website\": \"dataloop.com\",\n  \"email\": \"elena.patel@dataloop.com\"\n}"
+        },
+        "description": "First request — cache miss. Provider is called (2s delay). Result is cached under ALL generated keys:\n- lid:li_551039809\n- lurl:elena-patel-13\n- email:elena.patel@dataloop.com\n- name_web:elena|patel|dataloop.com\n- name_co:elena|patel|dataloop"
+      }
+    },
+    {
+      "name": "2. Cache Hit — Same Inputs",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/phone",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phone"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Elena\",\n  \"last_name\": \"Patel\",\n  \"linkedin_id\": \"li_551039809\",\n  \"linkedin_profile_url\": \"https://www.linkedin.com/in/elena-patel-13/\",\n  \"company_name\": \"Dataloop\",\n  \"company_website\": \"dataloop.com\",\n  \"email\": \"elena.patel@dataloop.com\"\n}"
+        },
+        "description": "Identical inputs — instant cache hit. No provider call. Response includes `cacheHit: true`."
+      }
+    },
+    {
+      "name": "3. Cache Hit — Only Email (cross-input)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/phone",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phone"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"elena.patel@dataloop.com\"\n}"
+        },
+        "description": "Different input combination, same person. Hits cache via `email:elena.patel@dataloop.com` key. This demonstrates the multi-key strategy."
+      }
+    },
+    {
+      "name": "4. Cache Hit — Only Name + Company Website",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/phone",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phone"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Elena\",\n  \"last_name\": \"Patel\",\n  \"company_website\": \"dataloop.com\"\n}"
+        },
+        "description": "Yet another input combination — hits cache via `name_web:elena|patel|dataloop.com`."
+      }
+    },
+    {
+      "name": "5. Cache Hit — Only LinkedIn URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/phone",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phone"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"linkedin_profile_url\": \"https://www.linkedin.com/in/elena-patel-13/\"\n}"
+        },
+        "description": "Hits cache via `lurl:elena-patel-13`."
+      }
+    },
+    {
+      "name": "6. Cache Miss — New Person",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/phone",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phone"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Tyler\",\n  \"last_name\": \"Ali\",\n  \"linkedin_id\": \"li_996924365\",\n  \"linkedin_profile_url\": \"https://www.linkedin.com/in/tyler-ali-33/\",\n  \"company_name\": \"Scalable.ai\",\n  \"company_website\": \"scalable.ai\",\n  \"job_title\": \"Head of Sales\",\n  \"email\": \"tylera@scalable.ai\",\n  \"city\": \"Amsterdam\"\n}"
+        },
+        "description": "New person — cache miss. Provider called again (2s delay)."
+      }
+    },
+    {
+      "name": "7. Thundering Herd — 5 Concurrent (use Runner)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/phone/thundering-herd-demo",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "phone", "thundering-herd-demo"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"first_name\": \"Demo\",\n  \"last_name\": \"User\",\n  \"linkedin_id\": \"li_thunderherd_test\",\n  \"company_website\": \"demo.com\"\n}"
+        },
+        "description": "Fires 5 concurrent getPhoneNumber() calls server-side. Response shows that provider was called only ONCE despite 5 simultaneous requests."
+      }
+    },
+    {
+      "name": "8. View Cache Stats",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseUrl}}/api/cache/stats",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "cache", "stats"]
+        },
+        "description": "Returns current cache size and all stored keys."
+      }
+    },
+    {
+      "name": "9. Clear Cache",
+      "request": {
+        "method": "DELETE",
+        "url": {
+          "raw": "{{baseUrl}}/api/cache",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "cache"]
+        },
+        "description": "Clears the entire cache and resets provider call count."
+      }
+    }
+  ]
+}
